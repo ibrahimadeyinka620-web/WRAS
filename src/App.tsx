@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, RotateCcw, X } from 'lucide-react';
 import { SafetyBanner } from './components/SafetyBanner';
 import { NavigationHeader } from './components/NavigationHeader';
+import { LandingPage } from './components/LandingPage';
+import { WardNoteLogo } from './components/WardNoteLogo';
 import { DashboardView } from './components/DashboardView';
 import { PatientRecordsView } from './components/PatientRecordsView';
 import { PendingApprovalView } from './components/PendingApprovalView';
@@ -36,7 +38,18 @@ function getBrowserStorage(): Storage | null {
   return null;
 }
 
+function shouldSkipLanding(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('autostart') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
+  const [showLanding, setShowLanding] = useState<boolean>(() => !shouldSkipLanding());
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('dashboard');
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -160,6 +173,22 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleEnterWorkspace() {
+    setShowLanding(false);
+    setSelectedPatientId(null);
+    setActiveScreen('dashboard');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function handleOpenLanding() {
+    setShowLanding(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  if (showLanding) {
+    return <LandingPage onEnterApp={handleEnterWorkspace} />;
+  }
+
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans">
       {/* Safety Banner at the top of every screen */}
@@ -171,6 +200,7 @@ export default function App() {
         pendingCount={pendingDraftCount}
         onNavigate={handleNavigate}
         onRequestResetDemo={() => setShowResetConfirm(true)}
+        onOpenLanding={handleOpenLanding}
       />
 
       {/* Reset Demo Confirmation Dialog */}
@@ -327,10 +357,11 @@ export default function App() {
       {/* Footer */}
       <footer className="border-t border-line bg-surface mt-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-ink-muted">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-teal-800">WardNote</span>
+          <div className="flex items-center gap-2.5">
+            <WardNoteLogo size="sm" className="!w-6 !h-6 !rounded-[6px]" />
+            <span className="font-semibold text-[#04546E]">WardNote</span>
             <span aria-hidden="true">·</span>
-            <span>Stage 1 + Stage 2 + Stage 3</span>
+            <span>Speak the care. Keep the doctor in charge.</span>
           </div>
           <p className="text-slate-500">
             Fictional demo data only · Not for use on real patients

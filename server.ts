@@ -2,9 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
-import { askSavedRecord, structureSpokenNote } from './src/server/gemini.js';
-import type { Patient } from './src/types/patient.js';
+import { askSavedRecord, structureSpokenNote } from './src/server/gemini.ts';
+import type { Patient } from './src/types/patient.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,6 +73,7 @@ async function startServer() {
   });
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

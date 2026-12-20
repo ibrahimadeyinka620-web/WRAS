@@ -1,4 +1,5 @@
-import { LayoutDashboard, Users, ClipboardCheck, Clock, RotateCcw } from 'lucide-react';
+import { LayoutDashboard, Users, ClipboardCheck, Clock, RotateCcw, ArrowUpRight } from 'lucide-react';
+import { WardNoteLogo } from './WardNoteLogo';
 import type { ActiveScreen } from '../types/patient';
 
 interface NavigationHeaderProps {
@@ -6,6 +7,7 @@ interface NavigationHeaderProps {
   pendingCount?: number;
   onNavigate: (screen: ActiveScreen) => void;
   onRequestResetDemo: () => void;
+  onOpenLanding?: () => void;
 }
 
 export function NavigationHeader({
@@ -13,6 +15,7 @@ export function NavigationHeader({
   pendingCount = 0,
   onNavigate,
   onRequestResetDemo,
+  onOpenLanding,
 }: NavigationHeaderProps) {
   const navItems: {
     id: ActiveScreen;
@@ -43,21 +46,22 @@ export function NavigationHeader({
           className="flex items-center gap-2.5 text-left group shrink-0 focus-visible:outline-offset-2"
           aria-label="WardNote home - go to Dashboard"
         >
-          <div className="w-9 h-9 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-xs group-hover:bg-teal-700 transition-colors shrink-0">
-            W
-          </div>
+          <WardNoteLogo
+            size="md"
+            className="transition-transform duration-200 group-hover:scale-[1.03]"
+          />
           <div>
             <span className="font-display text-lg font-bold tracking-tight text-ink block leading-tight">
               WardNote
             </span>
-            <span className="text-[11px] font-medium text-teal-700 tracking-wide block uppercase whitespace-nowrap">
+            <span className="hidden sm:block text-[11px] font-medium text-[#04546E] tracking-wide uppercase whitespace-nowrap">
               Ward-Round Notebook
             </span>
           </div>
         </button>
 
         {/* Desktop Navigation + Reset Demo */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-2.5">
           <nav
             aria-label="Main navigation"
             className="flex items-center gap-1 bg-surface-subtle p-1 rounded-xl border border-line"
@@ -95,6 +99,17 @@ export function NavigationHeader({
             })}
           </nav>
 
+          {onOpenLanding && (
+            <button
+              type="button"
+              onClick={onOpenLanding}
+              className="min-h-[40px] px-3 py-2 rounded-xl text-ink-secondary hover:text-[#04546E] hover:bg-[#EAF4F7]/70 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+            >
+              <span>Overview</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onRequestResetDemo}
@@ -105,15 +120,29 @@ export function NavigationHeader({
           </button>
         </div>
 
-        {/* Mobile/Tablet Reset Demo button */}
-        <button
-          type="button"
-          onClick={onRequestResetDemo}
-          className="lg:hidden min-h-[38px] px-3 py-1.5 rounded-xl border border-line bg-surface hover:bg-slate-50 text-ink-secondary hover:text-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-        >
-          <RotateCcw className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
-          <span>Reset demo</span>
-        </button>
+        {/* Mobile/Tablet controls */}
+        <div className="lg:hidden flex items-center gap-1.5 shrink-0">
+          {onOpenLanding && (
+            <button
+              type="button"
+              onClick={onOpenLanding}
+              aria-label="Return to WardNote overview"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl text-ink-secondary hover:text-[#04546E] hover:bg-[#EAF4F7]/70 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+            >
+              <span>Overview</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onRequestResetDemo}
+            aria-label="Reset demo"
+            className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-line bg-surface hover:bg-slate-50 text-ink-secondary hover:text-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Reset</span>
+            <span className="hidden sm:inline">Reset demo</span>
+          </button>
+        </div>
       </div>
 
       {/* Mobile / Tablet Navigation Tabs */}

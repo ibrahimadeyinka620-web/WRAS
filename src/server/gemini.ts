@@ -1,12 +1,21 @@
 import { GoogleGenAI } from '@google/genai';
 import type { Patient, StructuredNoteDraft } from '../types/patient';
 
-const apiKey = process.env.GEMINI_API_KEY || '';
+let aiClient: GoogleGenAI | null = null;
 
-export const ai = new GoogleGenAI({
-  apiKey,
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+function getAiClient(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured on the server.');
+  }
+  if (!aiClient) {
+    aiClient = new GoogleGenAI({
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    });
+  }
+  return aiClient;
+}
 
 export const GUARDRAIL_REFUSAL =
   'I only track saved records and approved notes. I cannot guess or give medical advice.';
@@ -36,9 +45,7 @@ export async function structureSpokenNote(
     throw new Error('Spoken note text is empty.');
   }
 
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured on the server.');
-  }
+  const ai = getAiClient();
 
   const systemInstruction = `You are a clinical documentation structuring assistant for hospital ward rounds in a fictional training environment.
 Your task is to transform messy, natural-language spoken or typed notes into clean, organized, structured information.
@@ -160,9 +167,7 @@ export async function askSavedRecord(
     return GUARDRAIL_REFUSAL;
   }
 
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured on the server.');
-  }
+  const ai = getAiClient();
 
   const systemInstruction = `You are WardNote's strict record-reading assistant for a fictional hospital ward round.
 Your ONLY function is to answer questions using facts explicitly saved in the patient's record.

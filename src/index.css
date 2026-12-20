@@ -2,10 +2,12 @@
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-editorial: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-canvas: #F8FAFC;
+  --color-paper: #FBFBF8;
   --color-surface: #FFFFFF;
   --color-surface-subtle: #F1F5F9;
   --color-surface-card: #FFFFFF;
@@ -14,6 +16,13 @@
   --color-ink: #0F172A;
   --color-ink-secondary: #475569;
   --color-ink-muted: #64748B;
+
+  /* Petrol-teal harmonized with the WardNote stethoscope-check emblem */
+  --color-petrol: #04546E;
+  --color-petrol-deep: #033C50;
+  --color-petrol-mid: #0A6C89;
+  --color-petrol-soft: #EAF4F7;
+  --color-petrol-line: #B8D8E2;
   
   /* Soft blue and teal healthcare palette */
   --color-brand-blue: #0284C7;
@@ -31,6 +40,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -53,12 +63,159 @@
   a:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--color-brand-teal);
+    outline: 2px solid var(--color-petrol);
   }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  font-optical-sizing: auto;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid wash for the sunlit editorial paper canvas */
+.wn-paper-grid {
+  background-color: #FBFBF8;
+  background-image:
+    radial-gradient(rgba(4, 84, 110, 0.08) 0.8px, transparent 0.8px);
+  background-size: 28px 28px;
+}
+
+/* Choreographed landing entrance animations (compositor-only) */
+@keyframes wn-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes wn-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wn-ecg-draw {
+  0% {
+    stroke-dashoffset: 1000;
+    opacity: 0.45;
+  }
+  30% {
+    opacity: 1;
+  }
+  65%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes wn-ecg-glow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1.06);
+    opacity: 0.3;
+  }
+}
+
+@keyframes wn-wave-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.wn-enter-1 {
+  animation: wn-fade-up 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wn-enter-2 {
+  animation: wn-fade-up 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+.wn-enter-3 {
+  animation: wn-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+.wn-enter-4 {
+  animation: wn-fade-up 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+.wn-enter-media {
+  animation: wn-fade-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.wn-ecg-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: wn-ecg-draw 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.wn-wave-bar {
+  transform-origin: center;
+  animation: wn-wave-bar 1.35s ease-in-out infinite;
+}
+
+/* IntersectionObserver scroll-reveal */
+.wn-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.wn-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Sliding hairline link underline */
+.wn-nav-link {
+  position: relative;
+}
+.wn-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background-color: var(--color-petrol);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wn-nav-link:hover::after,
+.wn-nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@keyframes wn-step-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.wn-step-panel {
+  animation: wn-step-fade 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -67,5 +224,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .wn-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .wn-ecg-path {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
   }
 }
